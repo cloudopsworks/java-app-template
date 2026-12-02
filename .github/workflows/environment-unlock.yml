@@ -69,9 +69,9 @@ jobs:
       environment: ${{ steps.config.outputs.environment }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@fe7fcc3272efdb1240980449f4773c072eb1cb46
+        uses: cloudopsworks/blueprints/cd/checkout@083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40
         with:
-          blueprint_ref: 'fe7fcc3272efdb1240980449f4773c072eb1cb46'
+          blueprint_ref: '083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40'
           source_ref: ${{ github.sha }}
 
       - name: Pipeline Configuration
@@ -104,7 +104,7 @@ jobs:
               return core.setFailed('Invalid maintenance target.');
             if (TARGET === 'api' && CLOUD === 'DIGITALOCEAN')
               return core.setFailed('DigitalOcean API gateway policies are unsupported.');
-            if (TARGET === 'api' && CLOUD_TYPE !== 'apim' && APIS_ENABLED !== 'true')
+            if (TARGET === 'api' && APIS_ENABLED !== 'true')
               return core.setFailed('Azure API Management is not enabled for this deployment.');
             if (LOCK_ID?.length !== 36 || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(LOCK_ID))
               return core.setFailed('Provide the exact UUID of the abandoned Terraform lock.');
@@ -126,9 +126,9 @@ jobs:
       id-token: write
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@fe7fcc3272efdb1240980449f4773c072eb1cb46
+        uses: cloudopsworks/blueprints/cd/checkout@083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40
         with:
-          blueprint_ref: 'fe7fcc3272efdb1240980449f4773c072eb1cb46'
+          blueprint_ref: '083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40'
           source_ref: ${{ (needs.preload.outputs.cloud == 'AZURE' || needs.preload.outputs.cloud == 'DIGITALOCEAN') && github.sha || github.ref }}
 
       - name: Install runner tools
@@ -180,12 +180,11 @@ jobs:
           environment: ${{ needs.preload.outputs.environment }}
 
       - name: Unlock API Azure
-        if: ${{ needs.preload.outputs.cloud == 'AZURE' && (needs.preload.outputs.cloud_type == 'apim' || needs.preload.outputs.apis_enabled == 'true') && (inputs.target == 'api' || needs.preload.outputs.cloud_type == 'apim') }}
+        if: ${{ needs.preload.outputs.cloud == 'AZURE' && needs.preload.outputs.apis_enabled == 'true' && inputs.target == 'api' }}
         uses: ./bp/cd/deploy/api/azure
         with:
           unlock: true
           lock_id: ${{ inputs.lockId }}
-          cloud_type: apim
           token: ${{ github.token }}
           azure_service_id: ${{ vars.AZURE_CLIENT_ID }}
           azure_tenant_id: ${{ vars.AZURE_TENANT_ID }}
@@ -199,7 +198,7 @@ jobs:
           environment: ${{ needs.preload.outputs.environment }}
 
       - name: Unlock Application Deploy Azure
-        if: ${{ needs.preload.outputs.cloud == 'AZURE' && needs.preload.outputs.cloud_type != 'apim' && inputs.target == 'app' }}
+        if: ${{ needs.preload.outputs.cloud == 'AZURE' && inputs.target == 'app' }}
         uses: ./bp/cd/deploy/app/azure
         with:
           unlock: true

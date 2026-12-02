@@ -1,0 +1,21 @@
+# Publish an app API to a separately provisioned Azure API Management service.
+# Copy as apis-<environment>.yaml and enable apis.enabled in inputs-global.yaml.
+environment: "dev|uat|prod|demo"
+azure:
+  apim:
+    resource_group: RESOURCE_GROUP
+    api_management_name: EXISTING_API_MANAGEMENT_SERVICE
+    path: app-api
+    display_name: Application API
+    content_format: openapi
+    openapi_path: apifiles/openapi.yaml # Commit your own OpenAPI spec at this checkout-relative path.
+    # service_url: https://backend.example.com
+    # subscription_required: true
+    # Optional: require these product IDs to already exist on the APIM service.
+    # Existence is checked only; the application neither creates nor links products.
+    # required_product_ids: [existing-product-id]
+    # Only an API-scoped policy. The infrastructure project based on
+    # terragrunt-project-template owns the APIM service, service-wide policies,
+    # shared products, and API-to-product associations.
+    # policy_xml: |-
+    #   <policies><inbound><base /></inbound><backend><base /></backend><outbound><base /></outbound><on-error><base /></on-error></policies>

@@ -394,10 +394,16 @@ the selected target and its registry/state dependencies first.
   for a ready-to-run ZIP and an explicit Linux runtime; Functions ZIPs must include
   root-level `host.json`. Static builds need `index.html` and dedicated Storage/Spaces;
   DigitalOcean Spaces does not configure CDN, DNS, or routing.
-- **Azure API Management:** Set `azure.apim.openapi_path` to a committed
-  checkout-relative OpenAPI file. To deploy APIM policies alongside another Azure
-  workload, set `apis.enabled: true` and put the APIM settings in
-  `.cloudopsworks/vars/apigw/apis-<environment>.yaml`.
+- **Azure API Management:** Provision the APIM service separately with infrastructure
+  IaC. To deploy APIs and policies alongside an Azure workload, set
+  `apis.enabled: true` in `inputs-global.yaml` and copy
+  `.cloudopsworks/vars/apigw/apis-AZURE-ENV.yaml` to
+  `.cloudopsworks/vars/apigw/apis-<environment>.yaml`. Set
+  `azure.apim.openapi_path` to a committed checkout-relative OpenAPI file.
+  Policies here are API-scoped. The infrastructure project based on
+  `terragrunt-project-template` owns the APIM service, global policies, shared
+  products, and API-to-product associations. APIM is not an application
+  deployment target.
 - **Previews:** Set `preview.enabled: true` and `preview.kubernetes: true` and
   configure `preview/inputs.yaml` and `preview/values.yaml` for the existing AKS
   or DOKS cluster. Previews use a PR-specific namespace and state. Do not enable
@@ -522,7 +528,6 @@ If no `# Agents:` line is present, read the active `cloud` and `cloud_type` valu
 | `azure` | `function` | `inputs-AZURE-FUNCTION-ENV.yaml` |
 | `azure` | `containerapp` | `inputs-AZURE-CONTAINERAPP-ENV.yaml` |
 | `azure` | `static` | `inputs-AZURE-STATIC-ENV.yaml` |
-| `azure` | `apim` | `inputs-AZURE-APIM-ENV.yaml` |
 | `digitalocean` | `appplatform` | `inputs-DIGITALOCEAN-APPPLATFORM-ENV.yaml` |
 | `digitalocean` | `static` | `inputs-DIGITALOCEAN-STATIC-ENV.yaml` |
 

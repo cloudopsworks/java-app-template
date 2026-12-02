@@ -70,9 +70,9 @@ jobs:
       observability_agent: ${{ steps.config.outputs.observability_agent }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@fe7fcc3272efdb1240980449f4773c072eb1cb46
+        uses: cloudopsworks/blueprints/cd/checkout@083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40
         with:
-          blueprint_ref: 'fe7fcc3272efdb1240980449f4773c072eb1cb46'
+          blueprint_ref: '083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40'
 
       - name: Pipeline Configuration
         id: config
