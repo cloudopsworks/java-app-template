@@ -77,7 +77,18 @@ on:
         required: false
 
 jobs:
+  reject-native-target:
+    if: inputs.cloud == 'AZURE' || inputs.cloud == 'DIGITALOCEAN'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require the native provider workflow
+        run: |
+          echo "::error::Use the Blueprint application-target workflow for Azure and DigitalOcean."
+          exit 1
+
   deploy-container:
+    if: (inputs.cloud != 'AZURE' && inputs.cloud != 'DIGITALOCEAN')
     name: 'Deploy Container into environment - Branch: ${{ github.ref_name }} - Env: ${{ inputs.deployment_name }}'
     runs-on: ${{ inputs.runner_set }}
     steps:

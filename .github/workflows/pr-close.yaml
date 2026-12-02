@@ -28,6 +28,7 @@ jobs:
     name: Preload Configuration
     runs-on: ubuntu-latest
     outputs:
+      has_preview: ${{ steps.config.outputs.has_preview }}
       is_release: ${{ steps.config.outputs.is_release }}
       is_pre_release: ${{ steps.config.outputs.is_pre_release }}
       deployment_name: ${{ steps.config.outputs.deployment_name }}
@@ -42,11 +43,11 @@ jobs:
       container_enabled: ${{ steps.config.outputs.container_enabled }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@v5.10
+        uses: cloudopsworks/blueprints/cd/checkout@dbf3206e6c57ece548151d22609246004fb078a1
         with:
           token: ${{ secrets.BOT_TOKEN }}
           source_ref: ${{ github.base_ref }}
-          blueprint_ref: 'v5.10'
+          blueprint_ref: 'dbf3206e6c57ece548151d22609246004fb078a1'
 
       - name: Pipeline Configuration
         id: config
@@ -64,6 +65,7 @@ jobs:
           bot_email: ${{ vars.BOT_EMAIL }}
 
   preview-destroy:
+    if: (needs.preload.outputs.cloud != 'AZURE' && needs.preload.outputs.cloud != 'DIGITALOCEAN')
     name: Destroy Preview Environment
     needs:
       - preload
@@ -101,26 +103,6 @@ jobs:
           pull_request_name: pr${{ github.event.pull_request.number }}
           cluster_name: ${{ vars.PREVIEW_AWS_EKS_CLUSTER_NAME }}
 
-      - name: Preview Destroy Azure
-        if: ${{ steps.config.outputs.has_preview == 'true' && steps.config.outputs.cloud == 'AZURE' }}
-        uses: ./bp/cd/deploy/preview/azure
-        with:
-          destroy: true
-          cloud_type: ${{ steps.config.outputs.cloud }}
-          token: ${{ secrets.token }}
-          azure_service_id: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_ID }}
-          azure_service_secret: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_SECRET }}
-          azure_rg: ${{ steps.config.outputs.preview_azure_rg != '' && steps.config.outputs.preview_azure_rg || vars.PREVIEW_AZURE_RESOURCE_GROUP }}
-          terraform_state_conf: ${{ inputs.terraform_state_conf }}
-          release_name: ${{ steps.config.outputs.release_name }}
-          release_version: "v0"
-          project_key: ${{ steps.config.outputs.project_key }}
-          deployment_name: ${{ inputs.deployment_name }}
-          environment: ${{ steps.config.outputs.environment }}
-          container_registry: ${{ vars.PREVIEW_DOCKER_REGISTRY_ADDRESS }}
-          pull_request_name: pr${{ github.event.pull_request.number }}
-          cluster_name: ${{ vars.PREVIEW_AZURE_AKS_CLUSTER_NAME }}
-
       - name: Preview Destroy GCP
         if: ${{ steps.config.outputs.has_preview == 'true' && steps.config.outputs.cloud == 'GCP' }}
         uses: ./bp/cd/deploy/preview/gcp
@@ -143,6 +125,33 @@ jobs:
           pull_request_name: pr${{ github.event.pull_request.number }}
           cluster_name: ${{ vars.PREVIEW_GCP_GKE_CLUSTER_NAME }}
           rancher_project_id: ${{ vars.PREVIEW_RANCHER_PROJECT_ID }}
+
+  native-azure:
+    needs: preload
+    if: needs.preload.outputs.cloud == 'AZURE' && needs.preload.outputs.cloud_type != 'none' && github.event.pull_request.head.repo.full_name == github.repository && needs.preload.outputs.has_preview == 'true'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+      id-token: write
+    uses: cloudopsworks/blueprints/.github/workflows/application-target.yml@dbf3206e6c57ece548151d22609246004fb078a1
+    with:
+      provider: AZURE
+      operation: preview-destroy
+      deployment_name: ${{ needs.preload.outputs.deployment_name }}
+
+  native-digitalocean:
+    needs: preload
+    if: needs.preload.outputs.cloud == 'DIGITALOCEAN' && needs.preload.outputs.cloud_type != 'none' && github.event.pull_request.head.repo.full_name == github.repository && needs.preload.outputs.has_preview == 'true'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: cloudopsworks/blueprints/.github/workflows/application-target.yml@dbf3206e6c57ece548151d22609246004fb078a1
+    with:
+      provider: DIGITALOCEAN
+      operation: preview-destroy
+      deployment_name: ${{ needs.preload.outputs.deployment_name }}
 
   branch_deletion:
     name: Delete Branch

@@ -69,9 +69,9 @@ jobs:
       observability_agent: ${{ steps.config.outputs.observability_agent }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@v5.10
+        uses: cloudopsworks/blueprints/cd/checkout@dbf3206e6c57ece548151d22609246004fb078a1
         with:
-          blueprint_ref: 'v5.10'
+          blueprint_ref: 'dbf3206e6c57ece548151d22609246004fb078a1'
 
       - name: Pipeline Configuration
         id: config
@@ -117,11 +117,20 @@ jobs:
           observability_enabled: ${{ steps.config.outputs.observability_enabled }}
           observability_agent: ${{ steps.config.outputs.observability_agent }}
 
+      - name: Save native package or static build output
+        if: (steps.config.outputs.cloud == 'AZURE' || steps.config.outputs.cloud == 'DIGITALOCEAN') && steps.config.outputs.deployment_enabled == 'true' && steps.config.outputs.is_library != 'true'
+        uses: ./bp/ci/common/native-artifact
+        with:
+          cloud: ${{ steps.config.outputs.cloud }}
+          cloud_type: ${{ steps.config.outputs.cloud_type }}
+          environment: ${{ steps.config.outputs.environment }}
+
   deploy-container:
     name: Deploy Container
     needs:
       - code-build
     if: |
+      (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') &&
       (needs.code-build.outputs.container_enabled == 'true') &&
       (needs.code-build.outputs.deployment_enabled == 'true') &&
       (needs.code-build.outputs.is_library != 'true')
@@ -208,6 +217,7 @@ jobs:
       - code-build
       - deploy-container
     if: |
+      (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') &&
       (! cancelled()) &&
       (needs.code-build.result == 'success') &&
       (needs.code-build.outputs.blue_green_enabled != 'true') && 
@@ -244,6 +254,7 @@ jobs:
       - code-build
       - deploy-container
     if: |
+      (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') &&
       (! cancelled()) &&
       (needs.code-build.result == 'success') &&
       (needs.code-build.outputs.blue_green_enabled == 'true')  && 
@@ -273,3 +284,32 @@ jobs:
       azure_service_id: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_ID }}
       azure_service_secret: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_SECRET }}
       gcp_credentials: ${{ secrets.DEPLOYMENT_GCP_CREDENTIALS }}
+
+  native-azure:
+    needs: code-build
+    if: needs.code-build.outputs.cloud == 'AZURE' && needs.code-build.outputs.cloud_type != 'none' && needs.code-build.outputs.deployment_enabled == 'true' && needs.code-build.outputs.is_library != 'true'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+      id-token: write
+    uses: cloudopsworks/blueprints/.github/workflows/application-target.yml@dbf3206e6c57ece548151d22609246004fb078a1
+    with:
+      provider: AZURE
+      operation: deploy
+      deployment_name: ${{ needs.code-build.outputs.deployment_name }}
+      version: ${{ needs.code-build.outputs.semver }}
+
+  native-digitalocean:
+    needs: code-build
+    if: needs.code-build.outputs.cloud == 'DIGITALOCEAN' && needs.code-build.outputs.cloud_type != 'none' && needs.code-build.outputs.deployment_enabled == 'true' && needs.code-build.outputs.is_library != 'true'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: cloudopsworks/blueprints/.github/workflows/application-target.yml@dbf3206e6c57ece548151d22609246004fb078a1
+    with:
+      provider: DIGITALOCEAN
+      operation: deploy
+      deployment_name: ${{ needs.code-build.outputs.deployment_name }}
+      version: ${{ needs.code-build.outputs.semver }}

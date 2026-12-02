@@ -68,15 +68,16 @@ jobs:
       environment: ${{ steps.config.outputs.environment }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@v5.10
+        uses: cloudopsworks/blueprints/cd/checkout@dbf3206e6c57ece548151d22609246004fb078a1
         with:
-          blueprint_ref: 'v5.10'
+          blueprint_ref: 'dbf3206e6c57ece548151d22609246004fb078a1'
 
       - name: Pipeline Configuration
         id: config
         uses: ./bp/ci/config
 
   unlock-environment:
+    if: (needs.preload.outputs.cloud != 'AZURE' && needs.preload.outputs.cloud != 'DIGITALOCEAN')
     needs:
       - preload
     name: 'Unlock Environment - Branch: ${{ github.ref_name }} - Env: ${{ inputs.unlockDeploymentName }}'
@@ -136,43 +137,6 @@ jobs:
           deployment_name: ${{ inputs.unlockDeploymentName }}
           environment: ${{ needs.preload.outputs.environment }}
 
-      - name: Unlock API Azure
-        if: ${{ needs.preload.outputs.cloud == 'AZURE' && inputs.target == 'api' }}
-        uses: ./bp/cd/deploy/api/azure
-        with:
-          unlock: true
-          lock_id: ${{ inputs.lockId }}
-          token: ${{ secrets.token }}
-          azure_service_id: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_ID }}
-          azure_service_secret: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_SECRET }}
-          azure_rg: ${{ needs.preload.outputs.deploy_azure_rg != '' && needs.preload.outputs.deploy_azure_rg || vars.DEPLOYMENT_AZURE_RESOURCE_GROUP }}
-          terraform_state_conf: ${{ vars.DEPLOYMENT_STATE_CONF }}
-          release_name: ${{ needs.preload.outputs.release_name }}
-          release_version: 'v1'
-          project_key: ${{ needs.preload.outputs.project_key }}
-          deployment_name: ${{ inputs.unlockDeploymentName }}
-          environment: ${{ needs.preload.outputs.environment }}
-          api_lock: ${{ inputs.api_lock }}
-
-      - name: Unlock Application Deploy Azure
-        if: ${{ needs.preload.outputs.cloud == 'AZURE' && inputs.target == 'app' }}
-        uses: ./bp/cd/deploy/app/azure
-        with:
-          unlock: true
-          lock_id: ${{ inputs.lockId }}
-          qualifier: ${{ inputs.qualifier }}
-          cloud_type: ${{ needs.preload.outputs.cloud_type }}
-          token: ${{ secrets.BOT_TOKEN }}
-          azure_service_id: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_ID }}
-          azure_service_secret: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_SECRET }}
-          azure_rg: ${{ needs.preload.outputs.deploy_azure_rg != '' && needs.preload.outputs.deploy_azure_rg || vars.DEPLOYMENT_AZURE_RESOURCE_GROUP }}
-          terraform_state_conf: ${{ vars.DEPLOYMENT_STATE_CONF }}
-          release_name: ${{ needs.preload.outputs.release_name }}
-          release_version: 'v1'
-          project_key: ${{ needs.preload.outputs.project_key }}
-          deployment_name: ${{ inputs.unlockDeploymentName }}
-          environment: ${{ needs.preload.outputs.environment }}
-
       - name: Unlock API GCP
         if: ${{ needs.preload.outputs.cloud == 'GCP' && inputs.target == 'api' }}
         uses: ./bp/cd/deploy/api/gcp
@@ -213,3 +177,36 @@ jobs:
           project_key: ${{ needs.preload.outputs.project_key }}
           deployment_name: ${{ inputs.unlockDeploymentName }}
           environment: ${{ needs.preload.outputs.environment }}
+
+  native-azure:
+    needs: preload
+    if: needs.preload.outputs.cloud == 'AZURE'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+      id-token: write
+    uses: cloudopsworks/blueprints/.github/workflows/application-target.yml@dbf3206e6c57ece548151d22609246004fb078a1
+    with:
+      provider: AZURE
+      operation: unlock
+      deployment_name: ${{ inputs.unlockDeploymentName }}
+      target: ${{ inputs.target }}
+      qualifier: ${{ inputs.qualifier }}
+      lock_id: ${{ inputs.lockId }}
+
+  native-digitalocean:
+    needs: preload
+    if: needs.preload.outputs.cloud == 'DIGITALOCEAN'
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: cloudopsworks/blueprints/.github/workflows/application-target.yml@dbf3206e6c57ece548151d22609246004fb078a1
+    with:
+      provider: DIGITALOCEAN
+      operation: unlock
+      deployment_name: ${{ inputs.unlockDeploymentName }}
+      target: ${{ inputs.target }}
+      qualifier: ${{ inputs.qualifier }}
+      lock_id: ${{ inputs.lockId }}
