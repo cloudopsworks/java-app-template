@@ -60,6 +60,7 @@ jobs:
       cloud_type: ${{ steps.config.outputs.cloud_type }}
       runner_set: ${{ steps.config.outputs.runner_set != '' && steps.config.outputs.runner_set || vars.DEPLOYMENT_RUNNER_SET }}
       apis_enabled: ${{ steps.config.outputs.apis_enabled }}
+      deployment_image_required: ${{ steps.config.outputs.deployment_image_required }}
       container_enabled: ${{ steps.config.outputs.container_enabled }}
       project_key: ${{ steps.config.outputs.project_key }}
       project_owner: ${{ steps.config.outputs.project_owner }}
@@ -69,9 +70,9 @@ jobs:
       observability_agent: ${{ steps.config.outputs.observability_agent }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@dbf3206e6c57ece548151d22609246004fb078a1
+        uses: cloudopsworks/blueprints/cd/checkout@fe7fcc3272efdb1240980449f4773c072eb1cb46
         with:
-          blueprint_ref: 'dbf3206e6c57ece548151d22609246004fb078a1'
+          blueprint_ref: 'fe7fcc3272efdb1240980449f4773c072eb1cb46'
 
       - name: Pipeline Configuration
         id: config
@@ -130,10 +131,19 @@ jobs:
     needs:
       - code-build
     if: |
-      (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') &&
+      ((needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') || needs.code-build.outputs.deployment_image_required == 'true') &&
       (needs.code-build.outputs.container_enabled == 'true') &&
       (needs.code-build.outputs.deployment_enabled == 'true') &&
       (needs.code-build.outputs.is_library != 'true')
+    permissions:
+      actions: write
+      contents: write
+      packages: write
+      statuses: write
+      pull-requests: write
+      issues: write
+      checks: write
+      id-token: write
     uses: ./.github/workflows/deploy-container.yml
     with:
       deployment_name: ${{ needs.code-build.outputs.deployment_name }}
@@ -150,12 +160,13 @@ jobs:
       project_key: ${{ needs.code-build.outputs.project_key }}
       project_owner: ${{ needs.code-build.outputs.project_owner }}
     secrets:
+      DIGITALOCEAN_REGISTRY_TOKEN: ${{ needs.code-build.outputs.cloud == 'DIGITALOCEAN' && secrets.DIGITALOCEAN_REGISTRY_TOKEN || '' }}
       token: ${{ secrets.BOT_TOKEN }}
-      aws_access_key_id: ${{ secrets.BUILD_AWS_ACCESS_KEY_ID }}
-      aws_secret_access_key: ${{ secrets.BUILD_AWS_SECRET_ACCESS_KEY }}
-      azure_service_id: ${{ secrets.BUILD_AZURE_SERVICE_ID }}
-      azure_service_secret: ${{ secrets.BUILD_AZURE_SERVICE_SECRET }}
-      gcp_credentials: ${{ secrets.BUILD_GCP_CREDENTIALS }}
+      aws_access_key_id: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.BUILD_AWS_ACCESS_KEY_ID || '' }}
+      aws_secret_access_key: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.BUILD_AWS_SECRET_ACCESS_KEY || '' }}
+      azure_service_id: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.BUILD_AZURE_SERVICE_ID || '' }}
+      azure_service_secret: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.BUILD_AZURE_SERVICE_SECRET || '' }}
+      gcp_credentials: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.BUILD_GCP_CREDENTIALS || '' }}
 
   release:
     name: 'Generate Release'
@@ -217,14 +228,24 @@ jobs:
       - code-build
       - deploy-container
     if: |
-      (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') &&
       (! cancelled()) &&
       (needs.code-build.result == 'success') &&
+      ((needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') || (needs.code-build.outputs.cloud_type != 'none' && needs.deploy-container.result != 'failure')) &&
       (needs.code-build.outputs.blue_green_enabled != 'true') && 
       (needs.code-build.outputs.deployment_enabled == 'true') && 
       (needs.code-build.outputs.is_library != 'true')
+    permissions:
+      actions: write
+      contents: write
+      packages: write
+      statuses: write
+      pull-requests: write
+      issues: write
+      checks: write
+      id-token: write
     uses: ./.github/workflows/deploy.yml
     with:
+      image: ${{ needs.deploy-container.outputs.image }}
       deployment_name: ${{ needs.code-build.outputs.deployment_name }}
       cloud: ${{ needs.code-build.outputs.cloud }}
       cloud_type: ${{ needs.code-build.outputs.cloud_type }}
@@ -241,12 +262,17 @@ jobs:
       observability_enabled: ${{ needs.code-build.outputs.observability_enabled == 'true' }}
       observability_agent: ${{ needs.code-build.outputs.observability_agent }}
     secrets:
+      DIGITALOCEAN_TOKEN: ${{ needs.code-build.outputs.cloud == 'DIGITALOCEAN' && secrets.DIGITALOCEAN_TOKEN || '' }}
+      DO_STATE_ACCESS_KEY_ID: ${{ needs.code-build.outputs.cloud == 'DIGITALOCEAN' && secrets.DO_STATE_ACCESS_KEY_ID || '' }}
+      DO_STATE_SECRET_ACCESS_KEY: ${{ needs.code-build.outputs.cloud == 'DIGITALOCEAN' && secrets.DO_STATE_SECRET_ACCESS_KEY || '' }}
+      SPACES_ACCESS_KEY_ID: ${{ needs.code-build.outputs.cloud == 'DIGITALOCEAN' && secrets.SPACES_ACCESS_KEY_ID || '' }}
+      SPACES_SECRET_ACCESS_KEY: ${{ needs.code-build.outputs.cloud == 'DIGITALOCEAN' && secrets.SPACES_SECRET_ACCESS_KEY || '' }}
       token: ${{ secrets.BOT_TOKEN }}
-      aws_access_key_id: ${{ secrets.DEPLOYMENT_AWS_ACCESS_KEY_ID }}
-      aws_secret_access_key: ${{ secrets.DEPLOYMENT_AWS_SECRET_ACCESS_KEY }}
-      azure_service_id: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_ID }}
-      azure_service_secret: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_SECRET }}
-      gcp_credentials: ${{ secrets.DEPLOYMENT_GCP_CREDENTIALS }}
+      aws_access_key_id: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.DEPLOYMENT_AWS_ACCESS_KEY_ID || '' }}
+      aws_secret_access_key: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.DEPLOYMENT_AWS_SECRET_ACCESS_KEY || '' }}
+      azure_service_id: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.DEPLOYMENT_AZURE_SERVICE_ID || '' }}
+      azure_service_secret: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.DEPLOYMENT_AZURE_SERVICE_SECRET || '' }}
+      gcp_credentials: ${{ (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') && secrets.DEPLOYMENT_GCP_CREDENTIALS || '' }}
 
   deploy-blue-green:
     name: Deploy Blue-Green
@@ -254,7 +280,6 @@ jobs:
       - code-build
       - deploy-container
     if: |
-      (needs.code-build.outputs.cloud != 'AZURE' && needs.code-build.outputs.cloud != 'DIGITALOCEAN') &&
       (! cancelled()) &&
       (needs.code-build.result == 'success') &&
       (needs.code-build.outputs.blue_green_enabled == 'true')  && 
@@ -284,32 +309,3 @@ jobs:
       azure_service_id: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_ID }}
       azure_service_secret: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_SECRET }}
       gcp_credentials: ${{ secrets.DEPLOYMENT_GCP_CREDENTIALS }}
-
-  native-azure:
-    needs: code-build
-    if: needs.code-build.outputs.cloud == 'AZURE' && needs.code-build.outputs.cloud_type != 'none' && needs.code-build.outputs.deployment_enabled == 'true' && needs.code-build.outputs.is_library != 'true'
-    permissions:
-      contents: read
-      actions: read
-      packages: write
-      id-token: write
-    uses: cloudopsworks/blueprints/.github/workflows/application-target.yml@dbf3206e6c57ece548151d22609246004fb078a1
-    with:
-      provider: AZURE
-      operation: deploy
-      deployment_name: ${{ needs.code-build.outputs.deployment_name }}
-      version: ${{ needs.code-build.outputs.semver }}
-
-  native-digitalocean:
-    needs: code-build
-    if: needs.code-build.outputs.cloud == 'DIGITALOCEAN' && needs.code-build.outputs.cloud_type != 'none' && needs.code-build.outputs.deployment_enabled == 'true' && needs.code-build.outputs.is_library != 'true'
-    permissions:
-      contents: read
-      actions: read
-      packages: write
-    uses: cloudopsworks/blueprints/.github/workflows/application-target.yml@dbf3206e6c57ece548151d22609246004fb078a1
-    with:
-      provider: DIGITALOCEAN
-      operation: deploy
-      deployment_name: ${{ needs.code-build.outputs.deployment_name }}
-      version: ${{ needs.code-build.outputs.semver }}

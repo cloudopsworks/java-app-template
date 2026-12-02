@@ -98,18 +98,7 @@ on:
         required: false
 
 jobs:
-  reject-native-target:
-    if: inputs.cloud == 'AZURE' || inputs.cloud == 'DIGITALOCEAN'
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Require the native provider workflow
-        run: |
-          echo "::error::Use the Blueprint application-target workflow for Azure and DigitalOcean."
-          exit 1
-
   deploy-green:
-    if: (inputs.cloud != 'AZURE' && inputs.cloud != 'DIGITALOCEAN')
     name: 'Deploy Green Environment - Branch: ${{ github.ref_name }} - Env: ${{ inputs.deployment_name }}'
     runs-on: ${{ inputs.runner_set }}
     environment: ${{ inputs.deployment_name }}
@@ -121,6 +110,12 @@ jobs:
       ARM_CLIENT_ID: ${{ secrets.azure_service_id }}
       ARM_CLIENT_SECRET: ${{ secrets.azure_service_secret }}
     steps:
+      - name: Report unsupported blue/green provider
+        if: ${{ (inputs.cloud == 'AZURE' || inputs.cloud == 'DIGITALOCEAN') }}
+        uses: actions/github-script@v9
+        with:
+          script: core.setFailed('Azure and DigitalOcean blue/green deployments are not supported.')
+
       - name: Checkout w/Blueprint
         uses: cloudopsworks/blueprints/cd/checkout@v5.10
         with:

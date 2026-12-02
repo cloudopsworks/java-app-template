@@ -379,8 +379,9 @@ If you use the CloudOps Works release workflow, keep changes grouped by release 
 
 Set one `cloud` and `cloud_type` in `.cloudopsworks/vars/inputs-global.yaml`, then copy the matching catalog from the [upgrade mapping below](#step-2--identify-the-deployment-type-for-each-environment-file)
 to `.cloudopsworks/vars/inputs-<environment>.yaml` and replace its placeholders.
-Only the Kubernetes deployment catalog is shared across clouds. The protected Blueprint
-uses Terragrunt with Terraform/OpenTofu and manages only application resources; provision
+Only the Kubernetes deployment catalog is shared across clouds. The existing deployment and
+preview jobs call the provider-specific Blueprint actions alongside AWS and GCP. Terragrunt
+uses Terraform/OpenTofu to manage only application resources; provision
 the selected target and its registry/state dependencies first.
 
 - **Images:** AKS, DOKS, Azure Container Apps, Azure Web App in `image` mode, and
