@@ -375,6 +375,55 @@ If you use the CloudOps Works release workflow, keep changes grouped by release 
 
 ---
 
+### Native Azure and DigitalOcean deployments
+
+Set one `cloud` and `cloud_type` in `.cloudopsworks/vars/inputs-global.yaml`, then copy the matching catalog from the [upgrade mapping below](#step-2--identify-the-deployment-type-for-each-environment-file)
+to `.cloudopsworks/vars/inputs-<environment>.yaml` and replace its placeholders.
+Only the Kubernetes deployment catalog is shared across clouds. The protected Blueprint
+uses Terragrunt with Terraform/OpenTofu and manages only application resources; provision
+the selected target and its registry/state dependencies first.
+
+- **Images:** AKS, DOKS, Azure Container Apps, Azure Web App in `image` mode, and
+  DigitalOcean App Platform use the published image digest, never `latest`. DOKS needs
+  DOCR image pull access in the target namespace (including ephemeral preview namespaces).
+  App Platform uses the connected account's DOCR and runs a service or worker, not a Function.
+- **ZIPs and static builds:** Set `azure.artifact_path` or
+  `digitalocean.artifact_path` in the environment file to the checkout-relative prebuilt
+  ZIP or static directory. Azure Web App selects `azure.webapp.artifact_mode: package`
+  for a ready-to-run ZIP and an explicit Linux runtime; Functions ZIPs must include
+  root-level `host.json`. Static builds need `index.html` and dedicated Storage/Spaces;
+  DigitalOcean Spaces does not configure CDN, DNS, or routing.
+- **Azure API Management:** Set `azure.apim.openapi_path` to a committed
+  checkout-relative OpenAPI file. To deploy APIM policies alongside another Azure
+  workload, set `apis.enabled: true` and put the APIM settings in
+  `.cloudopsworks/vars/apigw/apis-<environment>.yaml`.
+- **Previews:** Set `preview.enabled: true` and `preview.kubernetes: true` and
+  configure `preview/inputs.yaml` and `preview/values.yaml` for the existing AKS
+  or DOKS cluster. Previews use a PR-specific namespace and state. Do not enable
+  native blue/green on these targets.
+- **Unsupported on DigitalOcean:** Functions, API Gateway policies (including
+  `apis.enabled: true`), and device testing. Do not select these routes.
+
+**Environment credentials and state:** Use the protected GitHub deployment environment,
+not committed inputs. In Azure, configure OIDC federation with `AZURE_CLIENT_ID`,
+`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, optional `AZURE_RESOURCE_GROUP`, and
+`AZURE_REGISTRY_CLIENT_ID` for image publication. In DigitalOcean, use scoped
+`DIGITALOCEAN_TOKEN` and (for DOCR publishing) `DIGITALOCEAN_REGISTRY_TOKEN`.
+Set separately scoped `DO_STATE_ACCESS_KEY_ID`/`DO_STATE_SECRET_ACCESS_KEY` and,
+only for Spaces uploads, `SPACES_ACCESS_KEY_ID`/`SPACES_SECRET_ACCESS_KEY`.
+
+Set `DEPLOYMENT_STATE_CONF` in the same environment, without secrets:
+
+```json
+{"type":"azurerm","resource_group_name":"state-rg","storage_account_name":"examplestate","container_name":"tfstate"}
+```
+
+Or for DigitalOcean:
+
+```json
+{"type":"spaces","region":"nyc3","bucket":"example-dedicated-state"}
+```
+
 ## Upgrading from the Template
 
 Repositories derived from this template stay in sync with upstream releases using the
@@ -448,7 +497,7 @@ If the file contains an `# Agents:` line in its header block, read `cloud` and `
 Multiple valid combinations may be listed separated by `|`:
 
 ```yaml
-# Agents: cloud=aws|gcp|azure ; cloud_type=kubernetes
+# Agents: cloud=aws|gcp|azure|digitalocean ; cloud_type=kubernetes
 ```
 
 **Priority 2 — fallback to `inputs-global.yaml`**
@@ -467,6 +516,14 @@ If no `# Agents:` line is present, read the active `cloud` and `cloud_type` valu
 | `gcp`                    | `appengine`                    | `inputs-APPENGINE.yaml`        |
 | `gcp`                    | `cloudrun`                     | `inputs-CLOUDRUN.yaml`         |
 | `aws` / `gcp` / `azure`  | `none` or library mode         | `inputs-LIB-ENV.yaml`          |
+| `digitalocean` | `doks` or `kubernetes` | `inputs-KUBERNETES-ENV.yaml` |
+| `azure` | `webapp` | `inputs-AZURE-WEBAPP-ENV.yaml` |
+| `azure` | `function` | `inputs-AZURE-FUNCTION-ENV.yaml` |
+| `azure` | `containerapp` | `inputs-AZURE-CONTAINERAPP-ENV.yaml` |
+| `azure` | `static` | `inputs-AZURE-STATIC-ENV.yaml` |
+| `azure` | `apim` | `inputs-AZURE-APIM-ENV.yaml` |
+| `digitalocean` | `appplatform` | `inputs-DIGITALOCEAN-APPPLATFORM-ENV.yaml` |
+| `digitalocean` | `static` | `inputs-DIGITALOCEAN-STATIC-ENV.yaml` |
 
 `inputs-global.yaml` always maps to the upstream `inputs-global.yaml` regardless of cloud type.
 

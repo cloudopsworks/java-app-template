@@ -1,8 +1,9 @@
 # This file contains the environment variables for the Kubernetes deployment
-# Agents: cloud=aws|gcp|azure ; cloud_type=kubernetes
+# Agents: cloud=aws|gcp|azure|digitalocean ; cloud_type=kubernetes
 # Agents: cloud=aws ; cloud_type=eks
 # Agents: cloud=azure ; cloud_type=aks
 # Agents: cloud=gcp ; cloud_type=gke
+# Agents: cloud=digitalocean ; cloud_type=doks
 environment: "dev|uat|prod|demo"
 #runner_set: "RUNNER-ENV" # Optional: when using self-hosted runners
 #disable_deploy: true
@@ -84,3 +85,22 @@ helm_values_overrides:
 #    enabled: true
 #    service_account_name: SERVICE_ACCOUNT_NAME
 
+
+# DOKS deploys a pinned image into an existing cluster. Set container_registry
+# above to registry.digitalocean.com/REGISTRY and enable pulls in the target namespace.
+# digitalocean:
+#   kubernetes:
+#     cluster_name: EXISTING_DOKS_CLUSTER
+#     cluster_id: OPTIONAL_DOKS_CLUSTER_UUID
+#     create_namespace: false
+#     chart: charts/app # Custom checkout-relative chart, or use named chart + exact remote version.
+#     chart_repository: https://charts.example.com # For a remote chart set chart to its repository name.
+#     chart_version: 1.2.3
+#     values_files: []
+#
+# AKS also supports Azure target-specific Kubernetes settings:
+# azure:
+#   kubernetes:
+#     cluster_name: EXISTING_AKS_CLUSTER
+#     resource_group: AKS_RESOURCE_GROUP
+#     create_namespace: false

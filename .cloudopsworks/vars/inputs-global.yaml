@@ -146,8 +146,9 @@ repository_owner: "REPO_OWNER" # Required
 #
 ## CD pipeline configuration uncomment and configure accordingly to enable
 # Target Cloud
-cloud: aws | azure | gcp
-# Cloud deployment type depends on the target cloud
-cloud_type: beanstalk | eks | lambda | aks | webapp | function | gke | appengine | cloudrun | kubernetes
+cloud: aws | azure | gcp | digitalocean
+# Cloud deployment type depends on the target cloud; see the README catalog.
+# DigitalOcean Functions, API Gateway policies, and device testing are unsupported.
+cloud_type: beanstalk | eks | lambda | aks | webapp | function | gke | appengine | cloudrun | kubernetes | containerapp | static | apim | doks | appplatform
 # Indicate the Runner that will be used for the deployment - usually will be a hosted runner
 # runner_set: "arc-runner-set"
