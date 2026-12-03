@@ -1,0 +1,11 @@
+# Azure static website in a dedicated, existing Storage account (public $web).
+# Agents: cloud=azure ; cloud_type=static
+environment: "dev|uat|prod|demo"
+azure:
+  artifact_path: dist/site # Checkout-relative, prebuilt directory with index.html at the root.
+  static:
+    storage_account_name: STATIC_STORAGE_ACCOUNT
+    storage_account_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.Storage/storageAccounts/STATIC_STORAGE_ACCOUNT"
+    index_document: index.html
+    # error_404_document: 404.html
+    # cache_control: max-age=300

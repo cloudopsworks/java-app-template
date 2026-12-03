@@ -28,3 +28,16 @@ helm_values_overrides: {}
 #    enabled: true
 #    service_account_name: SERVICE_ACCOUNT_NAME
 
+
+# For Azure AKS or DigitalOcean DOKS previews, keep only your provider block.
+# The protected Blueprint chooses a dedicated PR namespace/state automatically.
+# For DOKS, the existing cluster/PR namespace must be able to pull DOCR images.
+# container_registry: registry.digitalocean.com/REGISTRY
+# digitalocean:
+#   kubernetes:
+#     cluster_name: EXISTING_DOKS_CLUSTER
+#     cluster_id: OPTIONAL_DOKS_CLUSTER_UUID
+# azure:
+#   kubernetes:
+#     cluster_name: EXISTING_AKS_CLUSTER
+#     resource_group: AKS_RESOURCE_GROUP

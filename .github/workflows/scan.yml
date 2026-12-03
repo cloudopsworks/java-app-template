@@ -91,13 +91,15 @@ jobs:
       container_enabled: ${{ steps.config.outputs.container_enabled }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@v5.10
+        uses: cloudopsworks/blueprints/cd/checkout@ec23ae73e608ef028361b12225871884048932cf
         with:
-          blueprint_ref: 'v5.10'
+          blueprint_ref: 'ec23ae73e608ef028361b12225871884048932cf'
 
       - name: Pipeline Configuration
         id: config
         uses: ./bp/ci/scan/config
+        with:
+          azure_native_deployments: ${{ vars.AZURE_NATIVE_DEPLOYMENTS == 'true' }}
 
   scan-semgrep:
     name: Scan Code with semgrep
