@@ -1,0 +1,14 @@
+# Linux Azure Web App on an existing plan; image mode uses an immutable digest.
+# Agents: cloud=azure ; cloud_type=webapp
+environment: "dev|uat|prod|demo"
+container_registry: REGISTRY.azurecr.io
+azure:
+  webapp:
+    resource_group: RESOURCE_GROUP
+    location: eastus
+    service_plan_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.Web/serverfarms/APP_SERVICE_PLAN"
+    identity_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.ManagedIdentity/userAssignedIdentities/APP_IDENTITY"
+    artifact_mode: image
+    registry_identity_client_id: IDENTITY_CLIENT_ID # Existing identity with AcrPull.
+    # startup_command: COMMAND
+    # app_settings: {} # Nonsecret settings only.

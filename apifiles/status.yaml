@@ -1,0 +1,19 @@
+openapi: 3.0.1
+info:
+  title: Status API
+  version: "1.0.0"
+paths:
+  /status:
+    get:
+      operationId: getStatus
+      responses:
+        "200":
+          description: Successful response
+      # Example integration for AWS REST API Gateway. For Azure, set the API backend in azure.apim.service_url.
+      x-amazon-apigateway-integration:
+        type: mock
+        requestTemplates:
+          application/json: '{"statusCode": 200}'
+        responses:
+          default:
+            statusCode: "200"

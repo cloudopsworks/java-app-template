@@ -1,0 +1,12 @@
+# DigitalOcean static assets deployed to an exclusive prefix of an existing Spaces bucket.
+# Agents: cloud=digitalocean ; cloud_type=static
+environment: "dev|uat|prod|demo"
+digitalocean:
+  artifact_path: dist/site # Checkout-relative, prebuilt directory with index.html at the root.
+  static:
+    region: nyc3
+    bucket: EXISTING_DEDICATED_SPACES_BUCKET
+    # key_prefix: site/dev # Defaults to release_name; no other state should own this prefix.
+    public_read: false # Explicitly opt in to anonymous object access if required.
+    # cache_control: "private, max-age=300"
+    # content_types: { css: "text/css; charset=utf-8" }

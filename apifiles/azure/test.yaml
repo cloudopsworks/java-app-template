@@ -1,0 +1,28 @@
+openapi: 3.0.1
+info:
+  title: Test API
+  version: "2.0.0"
+  description: Sample API for Azure API Management. Configure its backend via the API environment overlay.
+paths:
+  /test:
+    get:
+      operationId: getTest
+      summary: Return a sample greeting
+      responses:
+        "200":
+          description: Test response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestResponse"
+              example:
+                message: Hello from the test API
+components:
+  schemas:
+    TestResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string

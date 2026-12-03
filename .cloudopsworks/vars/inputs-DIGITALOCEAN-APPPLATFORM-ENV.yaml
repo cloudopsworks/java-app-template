@@ -1,0 +1,15 @@
+# DigitalOcean App Platform service or worker; the artifact is a published immutable image.
+# Agents: cloud=digitalocean ; cloud_type=appplatform
+environment: "dev|uat|prod|demo"
+container_registry: registry.digitalocean.com/REGISTRY
+digitalocean:
+  appplatform:
+    region: nyc # App Platform slug (not nyc3).
+    component_type: service # Use worker for a non-HTTP process.
+    instance_size_slug: apps-s-1vcpu-1gb
+    instance_count: 1
+    http_port: 8080
+    # health_check_path: /healthz # Service only.
+    # project_id: EXISTING_PROJECT_UUID
+    # run_command: COMMAND
+    # environment: {} # Nonsecret runtime values only.
