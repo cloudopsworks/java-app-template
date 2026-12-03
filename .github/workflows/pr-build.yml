@@ -39,10 +39,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@ec23ae73e608ef028361b12225871884048932cf
+        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
         with:
           source_ref: ${{ github.head_ref }}
-          blueprint_ref: 'ec23ae73e608ef028361b12225871884048932cf'
+          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
 
       - name: Pipeline Configuration
         id: config
@@ -91,10 +91,10 @@ jobs:
       environment: ${{ steps.config.outputs.environment }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@ec23ae73e608ef028361b12225871884048932cf
+        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
         with:
           source_ref: ${{ github.head_ref }}
-          blueprint_ref: 'ec23ae73e608ef028361b12225871884048932cf'
+          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
 
       - name: Pipeline Configuration
         id: config
@@ -224,13 +224,13 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ needs.code-build.outputs.native_preview_cloud == '' && secrets.DEPLOYMENT_AWS_ACCESS_KEY_ID || '' }}
       AWS_SECRET_ACCESS_KEY: ${{ needs.code-build.outputs.native_preview_cloud == '' && secrets.DEPLOYMENT_AWS_SECRET_ACCESS_KEY || '' }}
       AWS_DEFAULT_REGION: ${{ needs.code-build.outputs.native_preview_cloud == '' && vars.DEPLOYMENT_AWS_REGION || '' }}
-      GOOGLE_CREDENTIALS: ${{ needs.code-build.outputs.native_preview_cloud == '' && secrets.DEPLOYMENT_GCP_CREDENTIALS || '' }}
+      GOOGLE_CREDENTIALS: ${{ needs.code-build.outputs.native_preview_cloud == '' && secrets.DEPLOY_GCP_CREDENTIALS || '' }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@ec23ae73e608ef028361b12225871884048932cf
+        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
         with:
           source_ref: ${{ github.head_ref }}
-          blueprint_ref: 'ec23ae73e608ef028361b12225871884048932cf'
+          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
 
       # Get Pipeline Config
 
@@ -322,7 +322,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: cloudopsworks/blueprints
-          ref: 'ec23ae73e608ef028361b12225871884048932cf'
+          ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
           path: bp
           persist-credentials: false
 
@@ -390,7 +390,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: cloudopsworks/blueprints
-          ref: 'ec23ae73e608ef028361b12225871884048932cf'
+          ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
           path: bp
           persist-credentials: false
 

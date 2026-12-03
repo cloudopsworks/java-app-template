@@ -91,9 +91,9 @@ jobs:
       container_enabled: ${{ steps.config.outputs.container_enabled }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@ec23ae73e608ef028361b12225871884048932cf
+        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
         with:
-          blueprint_ref: 'ec23ae73e608ef028361b12225871884048932cf'
+          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
 
       - name: Pipeline Configuration
         id: config

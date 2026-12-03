@@ -2,16 +2,19 @@
 # Agents: cloud=azure ; cloud_type=containerapp
 environment: "dev|uat|prod|demo"
 container_registry: REGISTRY.azurecr.io
-azure:
-  containerapp:
-    resource_group: RESOURCE_GROUP
-    container_app_environment_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.App/managedEnvironments/CONTAINER_APPS_ENVIRONMENT"
-    identity_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.ManagedIdentity/userAssignedIdentities/APP_IDENTITY"
-    registry_server: REGISTRY.azurecr.io # The identity must already have AcrPull.
-    cpu: 0.25
-    memory: 0.5Gi
-    min_replicas: 1
-    max_replicas: 3
-    # target_port: 8080 # Enables ingress when set.
-    # external_ingress: false
-    # environment: {} # Nonsecret runtime values only.
+containerapp:
+  resource_group: RESOURCE_GROUP
+  container_app_environment_name: CONTAINER_APPS_ENVIRONMENT
+  # container_app_environment_resource_group: RESOURCE_GROUP # Defaults to resource_group.
+  # container_app_environment_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.App/managedEnvironments/CONTAINER_APPS_ENVIRONMENT" # Alternative to container_app_environment_name.
+  identity_name: APP_IDENTITY
+  # identity_resource_group: RESOURCE_GROUP # Defaults to resource_group.
+  # identity_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.ManagedIdentity/userAssignedIdentities/APP_IDENTITY" # Alternative to identity_name.
+  registry_server: REGISTRY.azurecr.io # The identity must already have AcrPull.
+  cpu: 0.25
+  memory: 0.5Gi
+  min_replicas: 1
+  max_replicas: 3
+  # target_port: 8080 # Enables ingress when set.
+  # external_ingress: false
+  # environment: {} # Nonsecret runtime values only.

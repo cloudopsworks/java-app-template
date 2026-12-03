@@ -2,13 +2,17 @@
 # Agents: cloud=azure ; cloud_type=webapp
 environment: "dev|uat|prod|demo"
 container_registry: REGISTRY.azurecr.io
-azure:
-  webapp:
-    resource_group: RESOURCE_GROUP
-    location: eastus
-    service_plan_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.Web/serverfarms/APP_SERVICE_PLAN"
-    identity_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.ManagedIdentity/userAssignedIdentities/APP_IDENTITY"
-    artifact_mode: image
-    registry_identity_client_id: IDENTITY_CLIENT_ID # Existing identity with AcrPull.
-    # startup_command: COMMAND
-    # app_settings: {} # Nonsecret settings only.
+webapp:
+  resource_group: RESOURCE_GROUP
+  location: eastus
+  service_plan_name: APP_SERVICE_PLAN
+  # service_plan_resource_group: RESOURCE_GROUP # Defaults to resource_group.
+  # service_plan_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.Web/serverfarms/APP_SERVICE_PLAN" # Alternative to service_plan_name.
+  identity_name: APP_IDENTITY
+  # identity_resource_group: RESOURCE_GROUP # Defaults to resource_group.
+  # identity_id: "/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP/providers/Microsoft.ManagedIdentity/userAssignedIdentities/APP_IDENTITY" # Alternative to identity_name.
+  artifact_mode: image
+  registry_use_managed_identity: true # The referenced identity must already have AcrPull.
+  # registry_identity_client_id: IDENTITY_CLIENT_ID # Required with identity_id for managed-identity registry pulls; otherwise defaults to the named identity.
+  # startup_command: COMMAND
+  # app_settings: {} # Nonsecret settings only.
