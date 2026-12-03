@@ -33,22 +33,29 @@ helm_values_overrides:
 # The following are for cloud specific configurations
 # These will be used to filter the secrets from the secret manager
 # and created as secrets in the Kubernetes cluster, then inyected as environment variables
-# For Azure:
-#azure:
-#  resource_group: RESOURCE_GROUP # Optional: set this if the build and deploy resource groups are the same
-#  build_resource_group: RESOURCE_GROUP # Optional: set this if the build and deploy resource groups are different
-#  deploy_resource_group: RESOURCE_GROUP # Optional: set this if the build and deploy resource groups are different
-#  keyvayult_name: KEYVAULT_NAME
-#  keyvault_secret_filter: KEYVAULT_SECRET_FILTER
-#  external_secrets:                 # If Enabled, secrets path filter will be used to configure the External Secrets Store for automatically fetching secrets from AWS Secrets Manager
-#    enabled: true | false                 # Optional: set this to true if you want to use the External Secrets Store, defaults to false
-#    create_store: true | false            # Optional: set this if you want to create the External Secrets Store
-#    store_name: "external-secrets-store"  # Optional: set this if you want to use an existing External Secrets Store, valid only if create_store is false
-#    refresh_interval: "1h"                # Optional: set this to change the refresh interval of the External Secrets Store
-#    on_change: true | false               # Optional: set this to true if you want to trigger the deployment on change of the secrets
-#  pod_identity:
-#    enabled: true
-#    identity_name: IDENTITY_NAME
+# AKS and DOKS use the same namespace, config_map and secret_files keys above.
+# files_path is relative to .cloudopsworks/values/<environment>/ (or
+# .cloudopsworks/vars/preview/values/ for previews). Only opt-in files are staged.
+# Existing namespaces remain externally owned. For namespaces the release creates:
+# namespace_annotations: {}
+# namespace_labels: {}
+# AKS example below; use digitalocean.kubernetes for DOKS, with an existing
+# SecretStore or ClusterSecretStore backed by the platform's secrets backend.
+# azure:
+#   kubernetes:
+#     secrets:
+#       external_secrets:
+#         enabled: true
+#         store_kind: SecretStore
+#         store_name: workload-store
+#         data:
+#           - secret_key: APP_PASSWORD
+#             remote_key: app-password
+# Set secret_files.existing_secret_name for an already synced file Secret.
+# Classic file variables belong in the protected GitHub Environment, not here;
+# raw/rendered Secret file bytes are stored in the Terraform plan and state.
+# DOKS native Secrets Manager CSI mounts use the stock chart's additionalVolumes
+# and additionalVolumeMounts in helm/values-<environment>.yaml; no token here.
 #
 # For AWS
 #aws:

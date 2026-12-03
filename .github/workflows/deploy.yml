@@ -83,6 +83,9 @@ on:
         required: true
         type: string
     secrets:
+      KUBERNETES_SECRET_FILE_VARIABLES:
+        description: Optional protected JSON map for Kubernetes file templates
+        required: false
       DIGITALOCEAN_TOKEN:
         description: Protected environment DigitalOcean API token
         required: false
@@ -131,9 +134,9 @@ jobs:
       ARM_CLIENT_SECRET: ${{ (inputs.cloud != 'AZURE' && inputs.cloud != 'DIGITALOCEAN') && secrets.azure_service_secret || '' }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40
+        uses: cloudopsworks/blueprints/cd/checkout@20503aaa2af4f4d5adf98c32f856c2e51cc30469
         with:
-          blueprint_ref: '083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40'
+          blueprint_ref: '20503aaa2af4f4d5adf98c32f856c2e51cc30469'
           source_ref: ${{ (inputs.cloud == 'AZURE' || inputs.cloud == 'DIGITALOCEAN') && github.sha || github.ref }}
 
       # Get Pipeline Config
@@ -168,6 +171,7 @@ jobs:
         if: ${{ inputs.cloud == 'AZURE' }}
         uses: ./bp/cd/deploy/app/azure
         with:
+          secret_file_variables: ${{ contains(fromJSON('["kubernetes","aks","doks","k8s"]'), inputs.cloud_type) && secrets.KUBERNETES_SECRET_FILE_VARIABLES || '{}' }}
           cloud_type: ${{ inputs.cloud_type }}
           token: ${{ github.token }}
           terraform_state_conf: ${{ vars.DEPLOYMENT_STATE_CONF || inputs.terraform_state_conf }}
@@ -187,6 +191,7 @@ jobs:
         if: ${{ inputs.cloud == 'DIGITALOCEAN' }}
         uses: ./bp/cd/deploy/app/digitalocean
         with:
+          secret_file_variables: ${{ contains(fromJSON('["kubernetes","aks","doks","k8s"]'), inputs.cloud_type) && secrets.KUBERNETES_SECRET_FILE_VARIABLES || '{}' }}
           cloud_type: ${{ inputs.cloud_type }}
           token: ${{ github.token }}
           terraform_state_conf: ${{ vars.DEPLOYMENT_STATE_CONF || inputs.terraform_state_conf }}
@@ -238,9 +243,9 @@ jobs:
       ARM_CLIENT_SECRET: ${{ (inputs.cloud != 'AZURE' && inputs.cloud != 'DIGITALOCEAN') && secrets.azure_service_secret || '' }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40
+        uses: cloudopsworks/blueprints/cd/checkout@20503aaa2af4f4d5adf98c32f856c2e51cc30469
         with:
-          blueprint_ref: '083cffbb7dffb0c7b5c2f69fc3e64dc458b90a40'
+          blueprint_ref: '20503aaa2af4f4d5adf98c32f856c2e51cc30469'
           source_ref: ${{ (inputs.cloud == 'AZURE' || inputs.cloud == 'DIGITALOCEAN') && github.sha || github.ref }}
 
       # Get Pipeline Config
