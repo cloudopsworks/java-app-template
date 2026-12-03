@@ -61,9 +61,9 @@ jobs:
       environment: ${{ steps.config.outputs.environment }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@ec23ae73e608ef028361b12225871884048932cf
+        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
         with:
-          blueprint_ref: 'ec23ae73e608ef028361b12225871884048932cf'
+          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
           source_ref: ${{ github.sha }}
 
       - name: Pipeline Configuration
@@ -111,9 +111,9 @@ jobs:
     environment: ${{ inputs.destroyedDeploymentName }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@ec23ae73e608ef028361b12225871884048932cf
+        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
         with:
-          blueprint_ref: 'ec23ae73e608ef028361b12225871884048932cf'
+          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
           source_ref: ${{ github.ref }}
 
       - name: Install runner tools
@@ -169,7 +169,7 @@ jobs:
           qualifier: ${{ inputs.qualifier }}
           cloud_type: ${{ needs.preload.outputs.cloud_type }}
           token: ${{ secrets.BOT_TOKEN }}
-          gcp_credentials: ${{ secrets.DEPLOYMENT_GCP_CREDENTIALS }}
+          gcp_credentials: ${{ secrets.DEPLOY_GCP_CREDENTIALS }}
           gcp_impersonate_sa: ${{ needs.preload.outputs.deploy_gcp_impersonate_sa != '' && needs.preload.outputs.deploy_gcp_impersonate_sa || vars.DEPLOYMENT_GCP_IMPERSONATE_SA }}
           gcp_project: ${{ needs.preload.outputs.gcp_project != '' && needs.preload.outputs.gcp_project || vars.DEPLOYMENT_GCP_PROJECT }}
           gcp_region: ${{ needs.preload.outputs.gcp_region != '' && needs.preload.outputs.gcp_region || vars.DEPLOYMENT_GCP_REGION }}
@@ -188,7 +188,7 @@ jobs:
           qualifier: ${{ inputs.qualifier }}
           cloud_type: ${{ needs.preload.outputs.cloud_type }}
           token: ${{ secrets.BOT_TOKEN }}
-          gcp_credentials: ${{ secrets.DEPLOYMENT_GCP_CREDENTIALS }}
+          gcp_credentials: ${{ secrets.DEPLOY_GCP_CREDENTIALS }}
           gcp_impersonate_sa: ${{ needs.preload.outputs.deploy_gcp_impersonate_sa != '' && needs.preload.outputs.deploy_gcp_impersonate_sa || vars.DEPLOYMENT_GCP_IMPERSONATE_SA }}
           gcp_project: ${{ needs.preload.outputs.gcp_project != '' && needs.preload.outputs.gcp_project || vars.DEPLOYMENT_GCP_PROJECT }}
           gcp_region: ${{ needs.preload.outputs.gcp_region != '' && needs.preload.outputs.gcp_region || vars.DEPLOYMENT_GCP_REGION }}
@@ -217,9 +217,9 @@ jobs:
       id-token: write
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@11166ecaaa72be06383ea501ee4b05a242e1398a
+        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
         with:
-          blueprint_ref: '11166ecaaa72be06383ea501ee4b05a242e1398a'
+          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
           source_ref: ${{ github.sha }}
 
       - name: Install runner tools
@@ -276,9 +276,9 @@ jobs:
       statuses: write
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@ec23ae73e608ef028361b12225871884048932cf
+        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
         with:
-          blueprint_ref: 'ec23ae73e608ef028361b12225871884048932cf'
+          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
           source_ref: ${{ github.sha }}
 
       - name: Install runner tools
