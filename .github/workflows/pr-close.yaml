@@ -45,11 +45,11 @@ jobs:
       container_enabled: ${{ steps.config.outputs.container_enabled }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@20503aaa2af4f4d5adf98c32f856c2e51cc30469
+        uses: cloudopsworks/blueprints/cd/checkout@3ff02bd9fbab914027da6cb4007077c9ab0f9c29
         with:
           token: ${{ secrets.BOT_TOKEN }}
           source_ref: ${{ github.base_ref }}
-          blueprint_ref: '20503aaa2af4f4d5adf98c32f856c2e51cc30469'
+          blueprint_ref: '3ff02bd9fbab914027da6cb4007077c9ab0f9c29'
 
       - name: Pipeline Configuration
         id: config
@@ -127,16 +127,16 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: cloudopsworks/blueprints
-          ref: '20503aaa2af4f4d5adf98c32f856c2e51cc30469'
+          ref: '3ff02bd9fbab914027da6cb4007077c9ab0f9c29'
           path: bp
           persist-credentials: false
 
       - name: Checkout w/Blueprint
         if: needs.preload.outputs.native_preview_cloud == ''
-        uses: cloudopsworks/blueprints/cd/checkout@20503aaa2af4f4d5adf98c32f856c2e51cc30469
+        uses: cloudopsworks/blueprints/cd/checkout@3ff02bd9fbab914027da6cb4007077c9ab0f9c29
         with:
           source_ref: ${{ github.head_ref }}
-          blueprint_ref: '20503aaa2af4f4d5adf98c32f856c2e51cc30469'
+          blueprint_ref: '3ff02bd9fbab914027da6cb4007077c9ab0f9c29'
 
       # Get Pipeline Config
       - name: Get Pipeline Config

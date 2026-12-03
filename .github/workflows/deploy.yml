@@ -134,9 +134,9 @@ jobs:
       ARM_CLIENT_SECRET: ${{ (inputs.cloud != 'AZURE' && inputs.cloud != 'DIGITALOCEAN') && secrets.azure_service_secret || '' }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@20503aaa2af4f4d5adf98c32f856c2e51cc30469
+        uses: cloudopsworks/blueprints/cd/checkout@3ff02bd9fbab914027da6cb4007077c9ab0f9c29
         with:
-          blueprint_ref: '20503aaa2af4f4d5adf98c32f856c2e51cc30469'
+          blueprint_ref: '3ff02bd9fbab914027da6cb4007077c9ab0f9c29'
           source_ref: ${{ (inputs.cloud == 'AZURE' || inputs.cloud == 'DIGITALOCEAN') && github.sha || github.ref }}
 
       # Get Pipeline Config
@@ -243,9 +243,9 @@ jobs:
       ARM_CLIENT_SECRET: ${{ (inputs.cloud != 'AZURE' && inputs.cloud != 'DIGITALOCEAN') && secrets.azure_service_secret || '' }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@20503aaa2af4f4d5adf98c32f856c2e51cc30469
+        uses: cloudopsworks/blueprints/cd/checkout@3ff02bd9fbab914027da6cb4007077c9ab0f9c29
         with:
-          blueprint_ref: '20503aaa2af4f4d5adf98c32f856c2e51cc30469'
+          blueprint_ref: '3ff02bd9fbab914027da6cb4007077c9ab0f9c29'
           source_ref: ${{ (inputs.cloud == 'AZURE' || inputs.cloud == 'DIGITALOCEAN') && github.sha || github.ref }}
 
       # Get Pipeline Config
