@@ -69,9 +69,9 @@ jobs:
       environment: ${{ steps.config.outputs.environment }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
+        uses: cloudopsworks/blueprints/cd/checkout@v5.10
         with:
-          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
+          blueprint_ref: 'v5.10'
           source_ref: ${{ github.sha }}
 
       - name: Pipeline Configuration
@@ -125,9 +125,9 @@ jobs:
     environment: ${{ inputs.unlockDeploymentName }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
+        uses: cloudopsworks/blueprints/cd/checkout@v5.10
         with:
-          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
+          blueprint_ref: 'v5.10'
           source_ref: ${{ github.ref }}
 
       - name: Install runner tools
@@ -237,9 +237,9 @@ jobs:
       id-token: write
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
+        uses: cloudopsworks/blueprints/cd/checkout@v5.10
         with:
-          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
+          blueprint_ref: 'v5.10'
           source_ref: ${{ github.sha }}
 
       - name: Install runner tools
@@ -298,9 +298,9 @@ jobs:
       statuses: write
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
+        uses: cloudopsworks/blueprints/cd/checkout@v5.10
         with:
-          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
+          blueprint_ref: 'v5.10'
           source_ref: ${{ github.sha }}
 
       - name: Install runner tools
