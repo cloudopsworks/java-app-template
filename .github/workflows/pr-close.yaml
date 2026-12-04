@@ -47,11 +47,11 @@ jobs:
       container_enabled: ${{ steps.config.outputs.container_enabled }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
+        uses: cloudopsworks/blueprints/cd/checkout@v5.10
         with:
           token: ${{ secrets.BOT_TOKEN }}
           source_ref: ${{ github.base_ref }}
-          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
+          blueprint_ref: 'v5.10'
 
       - name: Pipeline Configuration
         id: config
@@ -112,10 +112,10 @@ jobs:
     runs-on: ${{ needs.preload.outputs.runner_set }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
+        uses: cloudopsworks/blueprints/cd/checkout@v5.10
         with:
           source_ref: ${{ github.head_ref }}
-          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
+          blueprint_ref: 'v5.10'
 
       # Get Pipeline Config
 
@@ -206,7 +206,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: cloudopsworks/blueprints
-          ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
+          ref: 'v5.10'
           path: bp
           persist-credentials: false
 
@@ -272,7 +272,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: cloudopsworks/blueprints
-          ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
+          ref: 'v5.10'
           path: bp
           persist-credentials: false
 

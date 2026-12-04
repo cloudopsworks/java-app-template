@@ -414,9 +414,9 @@ target settings at the root under their workload key, without an outer
 `azure` or `digitalocean` key. Use existing resource names where possible;
 the examples show optional ID alternatives. In the shared Kubernetes and
 preview inputs, put settings directly under `azure`, `digitalocean` or `gcp`.
-These examples require Blueprint v5.10.117 or later on the v5.10 line. If your
-workflows still pin an older Blueprint commit, upgrade those pins before switching
-from IDs to names or using explicit GKE secret mappings.
+These examples require Blueprint v5.10.117 or later. Template workflows follow the
+`v5.10` tag for both the checkout action and the Blueprint code, so new patches
+on that line take effect without another template upgrade.
 
 For Kubernetes secrets, use [Azure Key Vault](https://external-secrets.io/latest/provider/azure-key-vault/)
 on AKS or [Google Secret Manager](https://external-secrets.io/latest/provider/google-secrets-manager/)

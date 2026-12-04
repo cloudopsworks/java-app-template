@@ -104,9 +104,9 @@ jobs:
       image: ${{ steps.registry.outputs.image }}
     steps:
       - name: Checkout w/Blueprint
-        uses: cloudopsworks/blueprints/cd/checkout@42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a
+        uses: cloudopsworks/blueprints/cd/checkout@v5.10
         with:
-          blueprint_ref: '42adbaf293a3b7f7ee00ca5d3a0774b76f58ab6a'
+          blueprint_ref: 'v5.10'
           source_ref: ${{ (inputs.cloud == 'DIGITALOCEAN' || (inputs.cloud == 'AZURE' && inputs.native_azure)) && (inputs.preview && github.event.pull_request.base.sha || github.sha) || github.ref }}
 
       # Get Pipeline Config
