@@ -1,3 +1,14 @@
+<!--
+##
+# (c) 2021-2026
+#     Cloud Ops Works LLC - https://cloudops.works/
+#     Find us on:
+#       GitHub: https://github.com/cloudopsworks
+#       WebSite: https://cloudops.works
+#     Distributed Under Apache v2.0 License
+#
+-->
+
 # Java Application Template
 
 ## Agent command policy
@@ -313,10 +324,18 @@ Typical examples:
 - `BOT_TOKEN`
 - `BUILD_AWS_ACCESS_KEY_ID` / `BUILD_AWS_SECRET_ACCESS_KEY`
 - `DEPLOYMENT_AWS_ACCESS_KEY_ID` / `DEPLOYMENT_AWS_SECRET_ACCESS_KEY`
-- `BUILD_GCP_CREDENTIALS` / `DEPLOY_GCP_CREDENTIALS`
+- `BUILD_GCP_CREDENTIALS` — GCP credentials for the container registry workflow.
+- `DEPLOY_GCP_CREDENTIALS` — GCP credentials for deployment, destroy and unlock.
+- `PREVIEW_GCP_CREDENTIALS` — GCP credentials passed directly to the Blueprint preview deploy and cleanup actions.
 - `BUILD_AZURE_SERVICE_ID` / `BUILD_AZURE_SERVICE_SECRET`
 - `DEPLOYMENT_AZURE_SERVICE_ID` / `DEPLOYMENT_AZURE_SERVICE_SECRET`
 - runner, registry, region, and state configuration variables
+
+`gcp_credentials` is a Blueprint input; `GOOGLE_CREDENTIALS` is an environment
+variable used by tooling. Configure the GitHub Actions secret names above,
+not those input and environment names. The PR preview job also sources its
+job-level `GOOGLE_CREDENTIALS` from `DEPLOY_GCP_CREDENTIALS`; that does not
+replace the separate credential passed directly to the GCP preview action.
 
 Review the `with:` and `secrets:` blocks in the workflow files and align your repository settings before enabling deployments.
 
