@@ -127,6 +127,31 @@ jobs:
               }
               return refs;
             }
+            // Numbered pages can shift even when all observed IDs and links look valid.
+            // Probe each role separately: an empty first page without pagination is required.
+            async function hasOpenRef(repository, name, side) {
+              const filter = side === 'head' ? { head: `${repo.owner}:${name}` } : { base: name };
+              const response = await rest.pulls.list({
+                ...repo, state: 'open', ...filter, per_page: 1, page: 1, request: request(),
+              });
+              const { status, data, headers, url } = response ?? {};
+              requireSafe(status === 200 && typeof url === 'string' && url.length > 0 &&
+                headers && typeof headers === 'object' && !Array.isArray(headers) &&
+                (headers.link === undefined || typeof headers.link === 'string') &&
+                Array.isArray(data) && data.length <= 1, 'Malformed filtered open PR response');
+              if (data.length === 0) {
+                requireSafe(!headers.link, 'Incomplete filtered open PR response');
+                return false;
+              }
+              const pull = data[0];
+              const ref = pull?.[side];
+              const other = ref?.repo;
+              requireSafe(id(pull?.number) && pull.state === 'open' && ref?.ref === name &&
+                other?.id === repository.id && typeof other.full_name === 'string' &&
+                other.full_name.toLowerCase() === repository.full_name.toLowerCase(), 'Ambiguous filtered open PR response');
+              return true;
+            }
+
             try {
               const raw = process.env.BRANCH_STALE_LIMIT;
               const amount = Number(raw);
@@ -154,6 +179,9 @@ jobs:
                 const current = await repository();
                 requireSafe(current.id === initial.id, 'Repository changed during scan');
                 if (name === current.default_branch || (await openRefs(current)).has(name)) {
+                  skip('new-default-or-open-pr'); continue;
+                }
+                if (await hasOpenRef(current, name, 'head') || await hasOpenRef(current, name, 'base')) {
                   skip('new-default-or-open-pr'); continue;
                 }
                 let branch;
