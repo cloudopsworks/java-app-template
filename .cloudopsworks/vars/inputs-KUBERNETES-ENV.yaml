@@ -14,6 +14,7 @@ secret_files:
   enabled: false
   #files_path: values/secrets
   mount_point: /app/secrets
+  #expand_secrets: false # AWS with external_secrets enabled only: true renders secret files with pulled Secrets Manager values (stored in Terraform state); false copies them as-is. Default: false.
 config_map:
   enabled:  false
   #files_path: values/configmaps
